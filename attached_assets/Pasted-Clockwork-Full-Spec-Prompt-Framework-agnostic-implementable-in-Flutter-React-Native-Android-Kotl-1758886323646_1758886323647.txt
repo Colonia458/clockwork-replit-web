@@ -1,0 +1,183 @@
+Clockwork — Full Spec Prompt (Framework-agnostic, implementable in Flutter/React Native/Android/Kotlin/SwiftUI)
+
+Build an offline-first productivity app named Clockwork with Material 3 expressive styling and the following features:
+
+Core idea
+
+Task + Reminder app where each item is a polished card: image, task name, duration, due date, reminder time, priority, status.
+
+Superpower: export/save any task/reminder card as a high-resolution .jpg into Pictures/Clockwork/.
+
+All data stored locally (SQLite or local JSON + file storage). Optional sync features (Google Sheets / Calendar) are toggled by user.
+
+Primary UI & Navigation
+
+Bottom navigation bar with 5 tabs: Home, Tasks, Reminders, Data, Stats.
+
+Top-right: user avatar → profile & app settings.
+
+Launch screen = Dashboard (Home) showing greeting:
+Welcome, <User>. It is <Weekday> the <DD> of <Month>, <YYYY>. You have <N> tasks today.
+
+Home shows calendar mini-month, today’s tasks list, and “Have you done <task name> yet?” customizable briefing cards.
+
+Scrolling shows recently added / prioritized tasks. Provide sort presets (By due date, priority, recently added, custom).
+
+Onboarding-style Add flow (tasks/reminders/datasets)
+
+Stepwise question UI (not plain form). Provide preset quick-choices and an “Add custom” option.
+
+Task onboarding preset answers:
+
+What do you want to do? [Do laundry] [Wash utensils] [Clean compound] [Apply for jobs] [Iron clothes] [Add your task]
+
+How long? [10m][30m][1h][2h][Pomodoro][Custom]
+
+When due? [Today][Tomorrow][In 2 days][Custom date]
+
+Reminder time? [10am][12pm][2pm][4pm][Custom]
+
+Upload picture? [Take photo/Choose gallery/Skip]
+
+Review: Show card preview (option: Save, Save + export image)
+
+After save: subtle Material 3 expressive animation adds the card on Home.
+
+Reminders onboarding = analogous set of presets (Homework, Meetup, Online meeting, Follow-up, etc.)
+
+Data (Spreadsheet)
+
+Create datasets (e.g., Electricity readings) with field list (comma-separated), frequency (daily/weekly/custom), and option to sync with Google Sheets (OAuth).
+
+Allow inline row entry, chart previews, and export .xlsx & .csv.
+
+Timer & Player-style task UI
+
+Independent Timer tab.
+
+When user starts a task, display a player-like UI: picture as album art, duration slider, Pause and Done buttons. Pause shows options [Resume][Add more time]. Done completes task → personalised completion message and prompts for next action.
+
+Calendar
+
+Mini calendar on Home. Color indicators: green (all tasks completed), yellow (tasks due but still possible), red (missed deadlines).
+
+Calendar permission + optional Google Calendar sync to include birthdays/holidays in briefing.
+
+Widgets & Notifications
+
+Provide home-screen widgets (Android & iOS): small (1x1) shows next due task; medium (2x2) or large shows multiple tasks and quick-tick checkboxes.
+
+Notification access: scheduled reminders, snooze, quick-complete actions from notification.
+
+Alarms & reminders integration for reliable device-level reminders.
+
+Stats & Routines
+
+Stats tab: weekly/monthly charts (most-done tasks, streaks, time spent), export charts as .jpg and raw stats as .csv/.xlsx.
+
+Routines: group tasks into a Routine, assign repeat schedules, quick-run routine button.
+
+Permissions required
+
+Media/Storage (photos export & pick images), Notifications, Calendar (read/write/sync), Alarm (if using system alarms), Internet (optional for Google sync), Background execution (for reliable reminders).
+
+Typography & Visual spec
+
+Material 3 expressive palette — glossy accents, high readability on white background.
+
+Body: Roboto Flex; numeric/time digits: Roboto Mono; headers: Archivo Black.
+
+Science-lab aesthetic: white surfaces, black primary text, colored cards/accents (tasks/reminders/stats) following Material 3 tonal palettes. Use the supplied image references as visual examples for rounded cards, soft shadows, big circular action buttons, and subtle lavenders/purples accents.
+
+Behavior & UX
+
+Customizable briefing template (user-editable text blocks). Example sample text included in prompt.
+
+Persist custom presets the user adds (so next onboarding shows them).
+
+Offline-first; any sync should be optional and user-initiated.
+
+Accessibility: large tap targets, high-contrast mode, readable fonts.
+
+Deliverables
+
+Project skeleton, local DB schema, major screens, widget implementations, notification scheduler, export utilities (jpg/xlsx/csv), and outline for optional cloud sync (Google Sheets, Calendar).
+
+Provide sample assets and CSS/Tailwind/Tokens for Material 3 expressive palette and recommended iconography.
+
+Is it possible for the application to have widgets that I can add on my home screen, showing the current tasks and due tasks instead of going to the app every time I have a task to tick off? Also the app should have notification access to remind me the tasks and reminders
+
+And the home briefing should have custom text e.g.
+' Welcome User. It is Monday the 25th of August, 2025.
+Have you done <task name> yet?
+It is due on 26th. That's tomorrow!
+Finish up on it first '
+
+The onboarding add task process can also have preset answers i.e.
+
+What do you want to do, User?
+[Do laundry][Wash utensils][Clean Compound][Apply for Jobs][Iron clothes] [Add your task]
+
+How long will the task take?
+[10 mins][30 mins][1 hour][2 hours][custom time]
+
+When do you want to be reminded about this task? [10am][12pm][2pm][4pm][Add custom time]
+
+When is this task due?[Today][Tomorrow][in 2 days][add custom date]
+
+Do you have a picture for this task? [Upload picture]
+
+Here is your task. Be sure to finish it!
+(Task card is shown, with the option to save it in the app, as well as saving it as a .jpg file in a Clockwork picture folder in /Pictures)
+
+After saving the task, the app goes to the home tab and shows the task being added with some subtle animation in Material 3 expressive standard.
+
+I think the app should also have a timer functionality as an independent tab, which is just a timer
+
+Yes. A calendar functionality, that shows the month and day, I think it will work well in the home tab and dashboard. It will show a green circle over a day if the tasks for that day are completed, yellow for a day whose tasks are due but have time to be completed, and red for a day whose tasks has gone past the deadline
+
+And also, if a user decides to do a task, th task will be displayed in a music player style format, now with the picture as the album art, the duration as a duration slider,  two buttons at the bottom showing pause and done, pause which pauses the tasks, done comples the task and shows a personalised Task Completed message, then prompts the user to close the tasks, or add another. If paused, the app should prompt the user with the choice to continue or add more duration time
+
+Ok this is good, and I need to clarify on some things:
+
+We see that now the app will require certain permissions to be granted. Which ones? - Access to media files for the pictures. - Access to notifications. - Access to Calendar. - Access to alarms and reminders. - Access to Calendar.
+
+The Pause button when clicked should show [Resume] and [Add more time]
+
+The Calendar access should be synced with Google account, especially for my case where things like birthdays and national holidays can be mentioned in the apps briefing message in the home tab.
+
+The stats is the place for showing things like, most done tasks, task history, overall week performance, overall month performance and the ability to visualise these statistics with graphs, charts as well as saving them as jpgs or spreadsheet files.
+
+Let's add the Routine function, which is a culmination of tasks over a day. Tasks can be added to a Routine and the Routine can be attached to a day and repeat according to the users wishes
+
+The Pomodoro technique can also be added as an option in the onboarding add task process, especially in the duration section.
+
+Online features can be introduced, e.g the spreadsheet feature which can add and sync a spreadsheet to a spreadsheet in Google Sheets and adds data in both in real time once synced.
+
+We haven't discussed how the add reminder or add dataset (for the data section) onboarding process should be.
+Let's start with Reminders:
+What do you want to be reminded about?
+[Homework][Meetup with person][Online meeting][Follow-up on Job Application][Create poster document][add custom item]
+When is the item due?
+[Today][Tomorrow][In 2 days][Add custom date]
+When do you want to be reminded about this? [10pm][12pm][2pm][4pm][Add custom time]
+
+Adding a Dataset
+What is the dataset about? [Electricity meter readings][Add custom name]
+How many times will you be filling in this dataset? [Daily][Weekly][Monthly][3 days a week][For a short period][Add custom time]
+What fields are to be used in this dataset? (A placeholder saying, 'Write the fields, each separated by a comma')
+Do you want to add this dataset to Google Sheets? [Yes, Connect to Google][No, Save this dataset locally]
+
+The stats tab should have a briefing statement telling the user the overall information about the statistics collected.
+
+The custom parameters in the add task/reminder/dataset once added, should be permanent options once the user comes to add a new task/reminder/dataset again
+
+Now, let's discuss the typography ruleset.
+
+Material 3 expressive uses Roboto Flex, Noto Sans and Roboto Mono. The app body text should be roboto flex, but anything to show time in digits should be Roboto mono.
+
+Header text should use Archivo Black.
+
+The UI should have its navigation bar down below not up. What's up is the banner text and profile picture.
+
+Use these images to describe what the UI should look like in the prompt
