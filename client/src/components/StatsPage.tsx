@@ -2,7 +2,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { BarChart3, TrendingUp, Download, Calendar } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useStoreSelector } from "@/hooks/useStore";
+import { listTasks } from "@/lib/store";
+import { exportRecordsToCSV, exportRecordsToXLS, exportStatsAsJpeg } from "@/lib/export";
 
 interface StatsPageProps {
   className?: string;
@@ -41,6 +44,7 @@ const mockStats = {
 
 export default function StatsPage({ className }: StatsPageProps) {
   const [timeRange, setTimeRange] = useState("week");
+  const tasks = useStoreSelector(() => listTasks());
 
   const currentStats = timeRange === "week" ? mockStats.thisWeek : mockStats.thisMonth;
 
@@ -66,7 +70,15 @@ export default function StatsPage({ className }: StatsPageProps) {
               <SelectItem value="month">This Month</SelectItem>
             </SelectContent>
           </Select>
-          <Button variant="outline" size="sm" data-testid="export-stats">
+          <Button
+            variant="outline"
+            size="sm"
+            data-testid="export-stats"
+            onClick={() => {
+              const weekly = mockStats.weeklyData.map((d) => ({ label: d.day, completed: d.completed, pending: d.pending }));
+              exportStatsAsJpeg("Weekly Progress", weekly);
+            }}
+          >
             <Download className="h-4 w-4 mr-2" />
             Export
           </Button>
@@ -225,15 +237,41 @@ export default function StatsPage({ className }: StatsPageProps) {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <Button variant="outline" className="justify-start" data-testid="export-charts">
+            <Button
+              variant="outline"
+              className="justify-start"
+              data-testid="export-charts"
+              onClick={() => {
+                const weekly = mockStats.weeklyData.map((d) => ({ label: d.day, completed: d.completed, pending: d.pending }));
+                exportStatsAsJpeg("Weekly Progress", weekly);
+              }}
+            >
               <BarChart3 className="h-4 w-4 mr-2" />
               Export Charts as JPG
             </Button>
-            <Button variant="outline" className="justify-start" data-testid="export-csv">
+            <Button
+              variant="outline"
+              className="justify-start"
+              data-testid="export-csv"
+              onClick={() => {
+                const headers = ["title", "status", "priority", "due", "reminder"];
+                const rows = tasks.map((t) => [t.title, t.status, t.priority, t.dueLabel || "", t.reminderTimeLabel || ""]);
+                exportRecordsToCSV("clockwork_tasks.csv", headers, rows);
+              }}
+            >
               <Download className="h-4 w-4 mr-2" />
               Export as CSV
             </Button>
-            <Button variant="outline" className="justify-start" data-testid="export-xlsx">
+            <Button
+              variant="outline"
+              className="justify-start"
+              data-testid="export-xlsx"
+              onClick={() => {
+                const headers = ["title", "status", "priority", "due", "reminder"];
+                const rows = tasks.map((t) => [t.title, t.status, t.priority, t.dueLabel || "", t.reminderTimeLabel || ""]);
+                exportRecordsToXLS("clockwork_tasks.xls", "Tasks", headers, rows);
+              }}
+            >
               <Calendar className="h-4 w-4 mr-2" />
               Export as XLSX
             </Button>

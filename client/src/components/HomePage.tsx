@@ -4,7 +4,11 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Plus } from "lucide-react";
 import MiniCalendar from "./MiniCalendar";
 import TaskCard from "./TaskCard";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useStoreSelector } from "@/hooks/useStore";
+import { listTasks } from "@/lib/store";
+import { Task } from "@/lib/types";
+import { exportTaskAsJpeg } from "@/lib/export";
 
 interface HomePageProps {
   userName?: string;
@@ -12,32 +16,26 @@ interface HomePageProps {
   onStartTask?: (taskId: string) => void;
 }
 
-// Mock data - todo: remove mock functionality
-const mockTasks = [
-  {
-    id: "1",
-    title: "Do laundry",
-    duration: "30m",
-    dueDate: "Today",
-    priority: "medium" as const,
-    status: "pending" as const,
-    image: "/attached_assets/generated_images/Laundry_task_icon_842997b1.png"
-  },
-  {
-    id: "2", 
-    title: "Apply for jobs",
-    duration: "2h",
-    dueDate: "Tomorrow",
-    priority: "high" as const,
-    status: "pending" as const,
-    image: "/attached_assets/generated_images/Job_application_icon_11f6ac11.png"
-  }
-];
+// Derive tasks from local store
 
 export default function HomePage({ userName = "User", onAddTask, onStartTask }: HomePageProps) {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const today = new Date();
-  const todayTasks = mockTasks.filter(task => task.dueDate === "Today");
+
+  const storeTasks = useStoreSelector(() => listTasks());
+  const todayTasks = useMemo(() => {
+    return storeTasks
+      .filter((t) => (t.dueLabel || "").toLowerCase() === "today")
+      .map((t) => ({
+        id: t.id,
+        title: t.title,
+        duration: t.durationLabel || "",
+        dueDate: t.dueLabel || "",
+        priority: t.priority,
+        status: t.status,
+        image: t.imageUrl,
+      }));
+  }, [storeTasks]);
 
   // Format the greeting message
   const formatGreeting = () => {
@@ -179,7 +177,10 @@ export default function HomePage({ userName = "User", onAddTask, onStartTask }: 
                 key={task.id}
                 {...task}
                 onStart={() => onStartTask?.(task.id)}
-                onExport={() => console.log(`Export task ${task.id} as JPG`)}
+                onExport={() => {
+                  const t = storeTasks.find((x) => x.id === task.id);
+                  if (t) exportTaskAsJpeg(t);
+                }}
               />
             ))}
           </div>

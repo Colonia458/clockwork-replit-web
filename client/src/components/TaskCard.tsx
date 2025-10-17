@@ -6,8 +6,8 @@ import { Clock, Calendar, Download, Play } from "lucide-react";
 interface TaskCardProps {
   id: string;
   title: string;
-  duration: string;
-  dueDate: string;
+  duration?: string;
+  dueDate?: string;
   priority: "low" | "medium" | "high";
   status: "pending" | "in-progress" | "completed";
   image?: string;
@@ -54,14 +54,18 @@ export default function TaskCard({
             <div>
               <h3 className="font-display text-base font-bold text-foreground">{title}</h3>
               <div className="flex items-center gap-4 mt-1">
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Clock className="h-4 w-4" />
-                  <span className="font-mono">{duration}</span>
-                </div>
-                <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Calendar className="h-4 w-4" />
-                  <span className="font-mono">{dueDate}</span>
-                </div>
+                {duration && (
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Clock className="h-4 w-4" />
+                    <span className="font-mono">{duration}</span>
+                  </div>
+                )}
+                {dueDate && (
+                  <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span className="font-mono">{dueDate}</span>
+                  </div>
+                )}
               </div>
             </div>
             

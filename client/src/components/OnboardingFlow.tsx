@@ -31,7 +31,7 @@ const datasetPresets = {
 
 export default function OnboardingFlow({ type, onComplete, onCancel }: OnboardingFlowProps) {
   const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState<any>({});
+  const [formData, setFormData] = useState<any>({ priority: "medium" });
   const [customInput, setCustomInput] = useState("");
 
   const totalSteps = type === "dataset" ? 4 : 5;
@@ -272,8 +272,7 @@ export default function OnboardingFlow({ type, onComplete, onCancel }: Onboardin
               <Button
                 className="flex-1"
                 onClick={() => {
-                  console.log('Export as JPG');
-                  onComplete(formData);
+                  onComplete({ ...formData, _export: true });
                 }}
                 data-testid="save-and-export"
               >

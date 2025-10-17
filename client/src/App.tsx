@@ -13,6 +13,10 @@ import Timer from "./components/Timer";
 import StatsPage from "./components/StatsPage";
 import OnboardingFlow from "./components/OnboardingFlow";
 import TaskPlayer from "./components/TaskPlayer";
+import { addTask } from "@/lib/store";
+import { exportTaskAsJpeg } from "@/lib/export";
+import { initNotificationPolling, requestNotificationPermission } from "@/lib/notifications";
+import { useEffect } from "react";
 
 // Placeholder components for missing pages
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,6 +85,10 @@ function Router() {
   const [showTaskPlayer, setShowTaskPlayer] = useState(false);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
 
+  useEffect(() => {
+    requestNotificationPermission().then(() => initNotificationPolling());
+  }, []);
+
   const handleAddTask = () => {
     setOnboardingType("task");
     setShowOnboarding(true);
@@ -91,10 +99,20 @@ function Router() {
     setShowTaskPlayer(true);
   };
 
-  const handleCompleteOnboarding = (data: any) => {
-    console.log('Onboarding completed:', data);
+  const handleCompleteOnboarding = async (data: any) => {
+    const t = addTask({
+      title: data.title,
+      durationLabel: data.duration,
+      dueLabel: data.dueDate,
+      reminderTimeLabel: data.reminderTime,
+      priority: "medium",
+      status: "pending",
+      imageUrl: data.hasImage ? "/attached_assets/generated_images/Timer_icon_acb6c000.png" : undefined,
+    });
     setShowOnboarding(false);
-    // Here you would typically save the data
+    if (data._export === true) {
+      await exportTaskAsJpeg(t);
+    }
   };
 
   const renderCurrentPage = () => {
