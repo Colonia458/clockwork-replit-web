@@ -4,56 +4,34 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Filter } from "lucide-react";
 import TaskCard from "./TaskCard";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useStoreSelector } from "@/hooks/useStore";
+import { listTasks } from "@/lib/store";
+import { exportTaskAsJpeg } from "@/lib/export";
 
 interface TasksPageProps {
   onAddTask?: () => void;
   onStartTask?: (taskId: string) => void;
 }
 
-// Mock tasks data - todo: remove mock functionality
-const mockTasks = [
-  {
-    id: "1",
-    title: "Do laundry",
-    duration: "30m",
-    dueDate: "Today",
-    priority: "medium" as const,
-    status: "pending" as const,
-    image: "/attached_assets/generated_images/Laundry_task_icon_842997b1.png"
-  },
-  {
-    id: "2",
-    title: "Wash utensils", 
-    duration: "15m",
-    dueDate: "Today",
-    priority: "low" as const,
-    status: "completed" as const,
-    image: "/attached_assets/generated_images/Dishes_task_icon_04485357.png"
-  },
-  {
-    id: "3",
-    title: "Apply for jobs",
-    duration: "2h", 
-    dueDate: "Tomorrow",
-    priority: "high" as const,
-    status: "in-progress" as const,
-    image: "/attached_assets/generated_images/Job_application_icon_11f6ac11.png"
-  },
-  {
-    id: "4",
-    title: "Iron clothes",
-    duration: "45m",
-    dueDate: "In 2 days", 
-    priority: "low" as const,
-    status: "pending" as const
-  }
-];
-
 export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("due-date");
   const [filterStatus, setFilterStatus] = useState("all");
+  const storeTasks = useStoreSelector(() => listTasks());
+
+  const mockTasks = useMemo(() => {
+    // Adapt store tasks to TaskCard props
+    return storeTasks.map((t) => ({
+      id: t.id,
+      title: t.title,
+      duration: t.durationLabel || "",
+      dueDate: t.dueLabel || "",
+      priority: t.priority,
+      status: t.status,
+      image: t.imageUrl,
+    }));
+  }, [storeTasks]);
 
   const filteredTasks = mockTasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase());
@@ -70,9 +48,10 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
         return b.id.localeCompare(a.id);
       case "due-date":
       default:
-        const dueDateOrder = { "Today": 1, "Tomorrow": 2, "In 2 days": 3 };
-        return (dueDateOrder[a.dueDate as keyof typeof dueDateOrder] || 999) - 
-               (dueDateOrder[b.dueDate as keyof typeof dueDateOrder] || 999);
+        const dueDateOrder = { "Today": 1, "Tomorrow": 2, "In 2 days": 3 } as Record<string, number>;
+        const av = a.dueDate ? (dueDateOrder[a.dueDate] ?? 999) : 999;
+        const bv = b.dueDate ? (dueDateOrder[b.dueDate] ?? 999) : 999;
+        return av - bv;
     }
   });
 
@@ -138,7 +117,7 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold font-mono text-primary">
-              {mockTasks.length}
+            {storeTasks.length}
             </div>
             <div className="text-sm text-muted-foreground">Total Tasks</div>
           </CardContent>
@@ -146,7 +125,7 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold font-mono text-green-600">
-              {mockTasks.filter(t => t.status === "completed").length}
+              {storeTasks.filter(t => t.status === "completed").length}
             </div>
             <div className="text-sm text-muted-foreground">Completed</div>
           </CardContent>
@@ -154,7 +133,7 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold font-mono text-blue-600">
-              {mockTasks.filter(t => t.status === "in-progress").length}
+              {storeTasks.filter(t => t.status === "in-progress").length}
             </div>
             <div className="text-sm text-muted-foreground">In Progress</div>
           </CardContent>
@@ -162,7 +141,7 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
         <Card>
           <CardContent className="p-4 text-center">
             <div className="text-2xl font-bold font-mono text-orange-600">
-              {mockTasks.filter(t => t.status === "pending").length}
+              {storeTasks.filter(t => t.status === "pending").length}
             </div>
             <div className="text-sm text-muted-foreground">Pending</div>
           </CardContent>
@@ -202,7 +181,10 @@ export default function TasksPage({ onAddTask, onStartTask }: TasksPageProps) {
                 key={task.id}
                 {...task}
                 onStart={() => onStartTask?.(task.id)}
-                onExport={() => console.log(`Export task ${task.id} as JPG`)}
+                onExport={() => {
+                  const t = storeTasks.find((x) => x.id === task.id);
+                  if (t) exportTaskAsJpeg(t);
+                }}
               />
             ))}
           </div>
